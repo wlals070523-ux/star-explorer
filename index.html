@@ -279,6 +279,7 @@ body.touch #minimap{width:96px;height:96px}
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
       <button class="hud-btn" id="w3sky">🔭 하늘 보기</button>
       <button class="hud-btn" id="w3lines">✨ 별자리 선</button>
+      <button class="hud-btn" id="w3help">❓ 도움말</button>
       <button class="hud-btn" id="w3nb">📒 수첩</button>
     </div>
   </div>
@@ -1084,7 +1085,7 @@ function createW3(){
   scene.add(new THREE.HemisphereLight(0x8aa4ff,0x1a2a1a,.75));const moon=new THREE.DirectionalLight(0xc8d6ff,.55);moon.position.set(-40,80,30);scene.add(moon);
   const PADC=['#ff7043','#42a5f5','#66bb6a'];
   // 글자 스프라이트
-  function textSprite(txt,{size=1,color='#fff',bg='rgba(10,16,50,.75)',w=512,h=128,font=54}={}){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  function textSprite(txt,{size=1,color='#fff',bg='rgba(10,16,50,.75)',w=512,h=128,font=54}={}){const c=document.createElement('canvas');{const m=c.getContext('2d');m.font=`800 ${font}px Pretendard Variable,Pretendard,sans-serif`;const tw=Math.max(...txt.split('\n').map(l=>m.measureText(l).width));w=Math.max(w,Math.ceil(tw+font*1.4));}c.width=w;c.height=h;const x=c.getContext('2d');
     if(bg){x.fillStyle=bg;const r=28;x.beginPath();x.moveTo(r,4);x.arcTo(w-4,4,w-4,h-4,r);x.arcTo(w-4,h-4,4,h-4,r);x.arcTo(4,h-4,4,4,r);x.arcTo(4,4,w-4,4,r);x.fill();}
     x.font=`800 ${font}px Pretendard Variable,Pretendard,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=color;const lines=txt.split('\n');lines.forEach((l,i)=>x.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*font*1.15));
     const tx=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false});const s=new THREE.Sprite(m);s.scale.set(size*w/h,size,1);return s;}
@@ -1151,7 +1152,7 @@ function createW3(){
   const finalCr={x:0,z:9,zone:{id:'final',name:'마지막 별 조각',css:'#ffd54f',color:0xffd54f},qi:0,final:true};
   finalCr.m=new THREE.Mesh(new THREE.OctahedronGeometry(1.3),new THREE.MeshLambertMaterial({color:0xffd54f,emissive:0xffb300,emissiveIntensity:.8}));finalCr.m.position.set(0,2.5,9);scene.add(finalCr.m);
   finalCr.gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd54f,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));finalCr.gl.scale.set(8,8,1);finalCr.gl.position.copy(finalCr.m.position);scene.add(finalCr.gl);
-  const finalSign=textSprite('🔒 별 조각 21개를 모으면 열려요',{size:2,color:'#ffe082'});finalSign.position.set(0,4.8,9);scene.add(finalSign);
+  const finalSign=textSprite('🔒 별 조각 21개를 모으면 열려요',{size:.9,color:'#ffe082'});finalSign.position.set(0,1.6,9.5);scene.add(finalSign);
   // 나무
   {let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;const tg=new THREE.ConeGeometry(1.8,5,7),bg=new THREE.CylinderGeometry(.3,.4,1.6,6);const tm=new THREE.MeshLambertMaterial({color:0x1d5a3a}),bm=new THREE.MeshLambertMaterial({color:0x4e342e});
     let n=0,tries=0;while(n<70&&tries<2000){tries++;const a=r()*Math.PI*2,d=22+r()*88;const x=Math.cos(a)*d,z=Math.sin(a)*d;
@@ -1167,7 +1168,7 @@ function createW3(){
   const limb=(c,x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);const m=box(.42,1,.42,c);m.position.y=-.5;g.add(m);P.add(g);return g;};
   const armL=limb(0xffd54f,-.72,2.15),armR=limb(0xffd54f,.72,2.15),legL=limb(0x37474f,-.26,1.1),legR=limb(0x37474f,.26,1.1);
   const tag=textSprite(S.name||'탐험대원',{size:.7,w:256,h:64,font:36});tag.position.y=3.55;P.add(tag);
-  P.position.set(0,0,22);let vy=0,yaw=0,pitch=.35,dist=11,walk=0,skyMode=false,syaw=Math.PI,spitch=.6;
+  P.position.set(0,0,36);let vy=0,yaw=0,pitch=.28,dist=12,walk=0,skyMode=false,syaw=Math.PI,spitch=.6;
 
   /* ---- 입력 ---- */
   const joy=makeJoy($('#joy3'));let drag=null;
@@ -1208,7 +1209,7 @@ function createW3(){
   /* ---- HUD ---- */
   function updQuest(){$('#w3score').textContent=`⭐ ${total()} / 21`;$('#quest3').innerHTML='<b>🗺️ 별 조각 모으기</b>'+ZONES.map(z=>{const n=(S.q3[z.id]||[]).filter(Boolean).length;return `<div class="qrow ${n===3?'done':''}"><span>${z.icon} ${z.name}</span><span>${n===3?'✅':n+'/3'}</span></div>`;}).join('')+
     (S.final?'<div class="qrow done"><span>🌟 마지막 문제</span><span>✅</span></div>':'');
-    const open=total()===21;finalCr.m.visible=open;finalCr.gl.visible=open;finalSign.visible=!open;}
+    const open=total()===21;finalCr.m.visible=open;finalCr.gl.visible=open;finalSign.visible=false;}
   function updSkyCtrl(){const rot=zoneDone(ZONES[0]),rev=zoneDone(ZONES[1]);const sc=$('#skyCtrl');const SN=SEASON[season];
     sc.innerHTML=`<span>🌌 <b id="skyLbl"></b></span>
       <span class="${rot?'':'lock'}">🕘 시각 <input type="range" id="skyH" min="19" max="29" step="0.05" value="${skyHour}" ${rot?'':'disabled'}> <button class="hud-btn ${fast?'on':''}" id="skyFast" ${rot?'':'disabled'} style="padding:4px 8px">⏩</button>${rot?'':' 🔒'}</span>
@@ -1246,6 +1247,7 @@ function createW3(){
     if(fast){skyHour+=dt*1.5;if(skyHour>29)skyHour=19;const h=$('#skyH');if(h)h.value=skyHour;}
     updSky();smat.uniforms.uT.value=T;const lb=$('#skyLbl');if(lb)lb.textContent=`${SEASON[season].icon} ${SEASON[season].month}월 ${SEASON[season].day}일 ${fmtHour(skyHour)}`;
     Object.values(consObj).forEach(o=>{const m=o.L.material;m.opacity+=(o.target-m.opacity)*Math.min(1,dt*2);o.sp.material.opacity=m.opacity;});
+    finalSign.visible=total()<21&&Math.hypot(P.position.x,P.position.z-9)<10;
     // 모형
     const oa=T*.35;earth.position.set(Math.cos(oa)*7,5,-Math.sin(oa)*7);earth.rotation.y+=dt*3;
     // 크리스털
@@ -1260,7 +1262,13 @@ function createW3(){
     else $('#w3prompt').style.display='none';
     R.render(scene,cam);if(Math.floor(T*10)%2===0)drawMini();requestAnimationFrame(frame);}
   updConsTargets();updQuest();updSkyCtrl();$('#w3loading').style.display='none';
-  return {start(){running=true;resize();last=performance.now();updQuest();requestAnimationFrame(frame);},stop(){running=false;clearQ();},jump,toggleSky,
+  function intro(){openModal({icon:'🏝️',title:'별빛 섬 퀴즈 모험에 온 걸 환영해요!',html:`<p>이곳은 <b>실제 서울 밤하늘</b> 아래 떠 있는 별빛 섬이에요. 섬 가운데에는 <b>태양 둘레를 도는 지구 모형</b>이 있어요.</p>
+   <div class="key">🎯 <b>할 일</b><br>① 섬 둘레 <b>7개 구역</b>(자전의 탑, 공전의 정원, 봄·여름·가을·겨울, 북쪽 하늘 전망대)을 찾아가요.<br>② 구역마다 반짝이는 <b>별 조각 3개</b>에 다가가면 문제가 나와요.<br>③ 정답이라고 생각하는 <b>색깔 발판 위에 올라서면</b> 답이 선택돼요.<br>④ 별 조각 <b>21개</b>를 다 모으면 섬 가운데에서 <b>마지막 문제</b>가 열려요!</div>
+   <div class="tip">🎁 <b>보상</b>: 자전의 탑을 통과하면 <b>시간</b>을, 공전의 정원을 통과하면 <b>계절</b>을 바꿀 수 있어요. 계절 구역을 통과하면 그 계절 <b>별자리가 밤하늘에 불을 밝혀요</b>. <b>🔭 하늘 보기</b>로 올려다보세요!</div>
+   <p>🗺️ 오른쪽 위 <b>지도</b>에서 빨간 화살표가 나예요. 흰 점이 아직 못 찾은 별 조각이에요.</p>
+   <p>⌨️ <b>WASD/방향키</b> 이동 · <b>Shift</b> 달리기 · <b>Space</b> 점프 · <b>마우스 끌기</b> 시점 · <b>V</b> 하늘 보기<br>📱 태블릿은 왼쪽 아래 조이스틱으로 움직이고 화면을 끌어 시점을 바꿔요.</p>
+   <div style="text-align:center;margin-top:10px"><button class="pill gold" onclick="closeModal()">🚀 모험 시작!</button></div>`});}
+  return {start(){running=true;resize();last=performance.now();updQuest();requestAnimationFrame(frame);if(!S.intro3d){S.intro3d=true;save();setTimeout(intro,400);}},intro,stop(){running=false;clearQ();},jump,toggleSky,
     setSuit(){torso.material.color.set(SUITS[S.suit||0]);},_dbg:{P,ZONES,startQ,answer,get Q(){return Q;}}};
 }
 </script>
@@ -1272,6 +1280,7 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
   if(id==='world2d')W2.start();if(id==='world3d'){if(!W3)setTimeout(()=>{W3=createW3();W3&&W3.start();},30);else W3.start();}if(id==='title')updTitle();}
 function needName(){const v=$('#nameInput').value.trim();if(!v){toast('🧑‍🚀 먼저 탐험대원 이름을 적어 주세요!');$('#nameInput').focus();return false;}S.name=v;save();return true;}
 $('#go2d').onclick=()=>{if(needName())show('world2d');};$('#go3d').onclick=()=>{if(needName())show('world3d');};
+$('#w3help').onclick=()=>W3&&W3.intro();
 $('#w2home').onclick=$('#w3home').onclick=()=>show('title');
 $('#openNotebook').onclick=$('#w2nb').onclick=$('#w3nb').onclick=()=>openNotebook();
 $('#openTeacher').onclick=()=>openTeacher('guide');$('#openSettings').onclick=()=>openTeacher('set');
