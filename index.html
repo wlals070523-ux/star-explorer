@@ -987,7 +987,7 @@ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 
 /* ================= 1부: 2D 천문대 ================= */
 const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const joy=makeJoy($('#joy2'));
-  let room='lobby',map=null,px=0,py=0,face=1,walkT=0,near=null,ox=null,running=false,bannerT=0;
+  let room='lobby',map=null,doorLock=false,px=0,py=0,face=1,walkT=0,near=null,ox=null,running=false,bannerT=0;
   function build(id){const lob=id==='lobby';const w=lob?26:24,h=lob?17:15;const g=[];for(let y=0;y<h;y++){g.push([]);for(let x=0;x<w;x++)g[y].push((x===0||y===0||x===w-1||y===h-1)?1:0);}
     const M={id,w,h,g,ents:[],doors:[]};
     if(lob){const D=[['rot',0,8],['rev',25,8],['spr',5,0],['sum',10,0],['aut',15,0],['win',20,0],['nor',13,16]];
@@ -995,11 +995,11 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
       M.spawn={x:13,y:12};}
     else{g[h-1][11]=2;g[h-1][12]=2;g[h-1][13]=2;M.doors.push({x:12,y:h-1,to:'lobby'});const ex=EXHIBITS[id];const n=ex.length;
       ex.forEach((e,i)=>{const x=Math.round(2.5+i*(w-6)/(n-1||1));M.ents.push({type:'ex',x,y:2,icon:e.icon,title:e.title,ex:e});g[2][x]=3;});
-      M.ents.push({type:'board',x:11.5,y:6,icon:'❓',title:'O·X 퀴즈 존'});g[6][11]=3;g[6][12]=3;M.oRect=[2,8,9,12];M.xRect=[14,8,21,12];M.spawn={x:12,y:13};}
+      M.ents.push({type:'board',x:11.5,y:6,icon:'❓',title:'O·X 퀴즈 존'});g[6][11]=3;g[6][12]=3;M.oRect=[2,8,9,12];M.xRect=[14,8,21,12];M.spawn={x:12,y:12};}
     return M;}
   function enter(id,fromRoom){const f=$('#w2fade');f.style.opacity=1;setTimeout(()=>{room=id;map=build(id);let sp=map.spawn;
-      if(id==='lobby'&&fromRoom){const d=map.doors.find(d=>d.to===fromRoom);sp={x:d.x+(d.x===0?1:d.x===map.w-1?-1:0),y:d.y+(d.y===0?1:d.y===map.h-1?-1:0)};}
-      px=(sp.x+.5)*T;py=(sp.y+.5)*T;f.style.opacity=0;const R=ROOMS[id];$('#w2room').textContent=R.icon+' '+R.name;
+      if(id==='lobby'&&fromRoom){const d=map.doors.find(d=>d.to===fromRoom);sp={x:d.x+(d.x===0?2:d.x===map.w-1?-2:0),y:d.y+(d.y===0?2:d.y===map.h-1?-2:0)};}
+      px=(sp.x+.5)*T;py=(sp.y+.5)*T;doorLock=true;f.style.opacity=0;const R=ROOMS[id];$('#w2room').textContent=R.icon+' '+R.name;
       const bn=$('#w2banner');bn.innerHTML=`${R.icon} ${R.name}<small>${R.sub}</small>`;bn.style.opacity=1;bannerT=2.6;updHUD();},300);}
   function solid(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);if(!map||ty<0||tx<0||ty>=map.h||tx>=map.w)return true;const v=map.g[ty][tx];return v===1||v===3;}
   function updHUD(){$('#w2stamps').textContent=`🏅 ${ROOM_ORDER.filter(r=>S.stamps[r]).length} / 7`;}
@@ -1038,7 +1038,7 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
       if(m>.1){const sp=T*4.3*dt/Math.max(1,m);const nx=px+v.x*sp,ny=py+v.y*sp,r=T*.3;
         if(!solid(nx-r,py-r)&&!solid(nx+r,py-r)&&!solid(nx-r,py+r)&&!solid(nx+r,py+r))px=nx;
         if(!solid(px-r,ny-r)&&!solid(px+r,ny-r)&&!solid(px-r,ny+r)&&!solid(px+r,ny+r))py=ny;if(Math.abs(v.x)>.2)face=v.x>0?1:-1;walkT+=dt*10;}
-      const d=map.doors.find(d=>{const dx=Math.abs((d.x+.5)*T-px),dy=Math.abs((d.y+.5)*T-py);const horiz=d.y===0||d.y===map.h-1;return horiz?(dx<1.6*T&&dy<1.05*T):(dy<1.6*T&&dx<1.05*T);});if(d&&!ox){const from=room;enter(d.to,from);if(d.to!=='lobby'){}map=null;return;}}
+      const d=map.doors.find(d=>{const dx=Math.abs((d.x+.5)*T-px),dy=Math.abs((d.y+.5)*T-py);const horiz=d.y===0||d.y===map.h-1;return horiz?(dx<1.6*T&&dy<1.05*T):(dy<1.6*T&&dx<1.05*T);});if(!d)doorLock=false;else if(!doorLock&&!ox){const from=room;doorLock=true;enter(d.to,from);map=null;return;}}
     near=null;let bd=T*1.45;map.ents.forEach(e=>{if(e.type==='deco')return;const dd=Math.hypot((e.x+.5)*T-px,(e.y+.5)*T-py);if(dd<bd){bd=dd;near=e;}});
     const pr=$('#w2prompt');if(near&&!ox&&!modalOpen()){pr.style.display='block';pr.innerHTML=`<kbd>Space</kbd>${near.title} ${near.type==='board'?'시작하기':'살펴보기'}`;}else pr.style.display='none';
     if(ox){ox.t-=dt;if(ox.phase==='q'){const bar=$('#oxBar');if(bar)bar.style.width=clamp(ox.t/S.oxTime*100,0,100)+'%';const sc=$('#oxSec');if(sc)sc.textContent=Math.ceil(Math.max(0,ox.t));if(ox.t<=0)judgeOX();}
