@@ -103,6 +103,10 @@ body.touch #mini2{width:150px;height:124px;bottom:auto;top:62px}
 .way.hide{display:none}
 .legend{position:absolute;right:10px;z-index:11;font-size:12px;color:var(--sub);background:rgba(8,12,36,.8);border-radius:10px;padding:4px 10px}
 body.touch .legend{display:none}
+.zoombar{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:12;display:none;flex-direction:column;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px}
+.zoombar.on{display:flex}.zoombar button{width:48px;height:48px;border-radius:12px;background:#25306e;color:#fff;font-size:24px;font-weight:900;border:1px solid var(--line)}
+.zoombar span{font-size:13px;font-weight:800;color:var(--gold)}
+.q3d .qidk{margin-top:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
 /* ---------- 2D 월드 ---------- */
 #w2canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:20;transition:opacity .35s}
@@ -273,7 +277,7 @@ body.touch #minimap{width:96px;height:96px}
     </div>
   </div>
   <canvas id="mini2" width="460" height="380" title="눌러서 지도 접기/펴기"></canvas>
-  <div class="legend" id="leg2" style="bottom:208px">✨ 아직 안 간 곳 · 💖 다녀온 곳</div>
+  <div class="legend" id="leg2" style="bottom:208px">✨ 아직 안 간 곳 · ✅ 다녀온 곳</div>
   <div class="way" id="way2"></div>
   <div class="room-banner" id="w2banner"></div>
   <div class="prompt" id="w2prompt"></div>
@@ -294,7 +298,7 @@ body.touch #minimap{width:96px;height:96px}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
       <button class="hud-btn on" id="w3guide">🧭 길 안내</button>
-      <button class="hud-btn" id="w3sky">🔭 하늘 보기</button>
+      <button class="hud-btn" id="w3sky">🔭 하늘 보기 (R)</button>
       <button class="hud-btn" id="w3lines">✨ 별자리 선</button>
       <button class="hud-btn" id="w3help">❓ 도움말</button>
       <button class="hud-btn" id="w3nb">📒 수첩</button>
@@ -302,12 +306,13 @@ body.touch #minimap{width:96px;height:96px}
   </div>
   <div class="quest" id="quest3"></div>
   <canvas id="minimap" width="300" height="300"></canvas>
-  <div class="legend" style="top:218px">✨ 남은 별 조각 · 💖 모은 별 조각</div>
+  <div class="legend" style="top:218px">✨ 남은 별 조각 · ✅ 모은 별 조각</div>
   <div class="way" id="way3"></div>
   <div class="q3d" id="q3d"></div>
+  <div class="zoombar" id="zoom3"><button id="zIn">＋</button><span id="zVal">1.0배</span><button id="zOut">－</button></div>
   <div class="prompt" id="w3prompt"></div>
   <div class="sky-ctrl" id="skyCtrl"></div>
-  <div class="keyhelp" style="bottom:70px">이동: <b>WASD/방향키</b> · 달리기: <b>Shift</b> · 점프: <b>Space</b> · 시점: <b>마우스 끌기</b>, 확대: <b>휠</b> · 하늘 보기: <b>V</b></div>
+  <div class="keyhelp" style="bottom:70px">이동: <b>WASD/방향키</b> · 달리기: <b>Shift</b> · 점프: <b>Space</b> · 시점: <b>마우스 끌기</b>, 확대: <b>휠</b> · 하늘 보기: <b>R</b> · 하늘 확대: <b>휠</b> 또는 <b>+ −</b></div>
   <div class="joy" id="joy3"><div class="knob"></div></div>
   <div class="act-btns" id="act3"><button class="sm" id="act3sky">하늘<br>보기</button><button id="act3jump">점프</button></div>
   <div class="loading" id="w3loading">🌌 별빛 섬을 불러오는 중…</div>
@@ -995,7 +1000,7 @@ const keys=new Set();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'&&modalOpen()){closeModal();return;}keys.add(e.code);
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(cur==='world2d'&&!modalOpen()&&(e.code==='Space'||e.code==='KeyE'))W2.interact();
-  if(cur==='world3d'&&!modalOpen()){if(e.code==='Space')W3&&W3.jump();if(e.code==='KeyV')W3&&W3.toggleSky();}});
+  if(cur==='world3d'&&!modalOpen()){if(e.code==='Space')W3&&W3.jump();if(e.code==='KeyR'||e.code==='KeyV')W3&&W3.toggleSky();if(e.code==='Equal'||e.code==='NumpadAdd')W3&&W3.zoom(1);if(e.code==='Minus'||e.code==='NumpadSubtract')W3&&W3.zoom(-1);}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 function keyVec(){let x=0,y=0;if(keys.has('ArrowLeft')||keys.has('KeyA'))x--;if(keys.has('ArrowRight')||keys.has('KeyD'))x++;if(keys.has('ArrowUp')||keys.has('KeyW'))y--;if(keys.has('ArrowDown')||keys.has('KeyS'))y++;return {x,y};}
 function makeJoy(el){const kn=el.querySelector('.knob');const v={x:0,y:0};let id=null;
@@ -1030,7 +1035,7 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
     if(best)return {x:(best.x+.5)*T,y:(best.y+.5)*T,name:best.icon+' '+best.title};
     if(S.oxFirst[room]===undefined){const b=map.ents.find(e=>e.type==='board');return {x:(b.x+.5)*T,y:(b.y+.5)*T,name:'❓ O·X 퀴즈 존'};}
     const d=map.doors[0];return {x:(d.x+.5)*T,y:(d.y+.5)*T,name:'🏛️ 로비로 가서 다음 전시관으로'};}
-  function updHUD(){$('#w2stamps').textContent=`🏅 ${ROOM_ORDER.filter(r=>S.stamps[r]).length} / 7`;if(room!=='lobby'&&EXHIBITS[room]){const p=roomProgress(room);$('#w2room').textContent=`${ROOMS[room].icon} ${ROOMS[room].name} · 전시물 ${p.seen}/${p.total} · O·X ${p.ox?'✅':'⏳'}${S.stamps[room]?' 💖':''}`;}}
+  function updHUD(){$('#w2stamps').textContent=`🏅 ${ROOM_ORDER.filter(r=>S.stamps[r]).length} / 7`;if(room!=='lobby'&&EXHIBITS[room]){const p=roomProgress(room);$('#w2room').textContent=`${ROOMS[room].icon} ${ROOMS[room].name} · 전시물 ${p.seen}/${p.total} · O·X ${p.ox?'✅':'⏳'}${S.stamps[room]?' 🏅':''}`;}}
   function roomProgress(r){const ex=EXHIBITS[r];return {seen:ex.filter(e=>S.visited[e.id]).length,total:ex.length,ox:!!(S.oxFirst[r]!==undefined)};}
   function checkStamp(r){if(S.stamps[r])return;const p=roomProgress(r);if(p.seen===p.total&&p.ox){S.stamps[r]=true;save();updHUD();beep('stamp');confetti();
     toast(`🏅 ${ROOMS[r].name} 스탬프 획득! (${ROOM_ORDER.filter(x=>S.stamps[x]).length}/7)`,3200);
@@ -1040,7 +1045,11 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
       S.visited[X.id]=true;save();
       openModal({icon:X.icon,title:X.title,sub:ROOMS[room].name,html:X.html,sim,arg,tnote:X.tnote,onDone:()=>{S.visited[X.id]=true;save();},onClose:()=>{checkStamp(room);updHUD();
         const p=roomProgress(room);if(!S.stamps[room])toast(`전시물 ${p.seen}/${p.total} 관람 · O·X 퀴즈 ${p.ox?'완료 ✅':'아직 ⏳'}`);}});}
-    else if(e.type==='board')startOX();
+    else if(e.type==='board'){const p=roomProgress(room);if(p.seen<p.total){const left=EXHIBITS[room].filter(x=>!S.visited[x.id]).map(x=>x.icon+' '+x.title);
+        openModal({icon:'📖',title:'잠깐! 학습 내용을 먼저 읽어 볼까요?',html:`<p>이 전시관에 아직 살펴보지 않은 전시물이 <b>${left.length}개</b> 있어요.</p><div class="tip">${left.join('<br>')}</div><p>전시물을 먼저 읽으면 O·X 퀴즈를 훨씬 쉽게 풀 수 있어요. 학습 내용을 먼저 읽는 걸 추천해요!</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="pill gold" id="oxRead">📖 먼저 둘러볼게요</button><button class="pill" id="oxGo">그래도 지금 풀래요</button></div>`});
+        $('#oxRead').onclick=()=>closeModal();$('#oxGo').onclick=()=>{closeModal();startOX();};}
+      else startOX();}
     else if(e.type==='npc'){const got=ROOM_ORDER.filter(r=>S.stamps[r]).length;
       openModal({icon:'🤖',title:'안내 로봇 별봇',html:`<p>안녕, <b>${S.name||'탐험대원'}</b>! 별빛 천문대에 온 걸 환영해. 🌟</p>
         <p>이곳에는 <b>7개의 전시관</b>이 있어. 전시관마다 <b>전시물을 모두 살펴보고</b>, 가운데 <b>❓ O·X 퀴즈 존</b>을 통과하면 스탬프를 받을 수 있어.</p>
@@ -1048,12 +1057,14 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
         <p>지금까지 모은 스탬프: <b>${got} / 7</b></p>
         <div class="key">💡 O·X 퀴즈는 문제가 나오면 제한 시간 안에 <b>O 구역(파란색)</b> 또는 <b>X 구역(빨간색)</b>으로 걸어가 서 있으면 돼!</div>`});}}
   function startOX(){const qs=OX[room];ox={queue:qs.map((_,i)=>i),i:0,phase:'q',t:S.oxTime,first:{},firstOK:0,cur:null};nextOX();}
-  function nextOX(){const b=$('#oxBanner');if(!ox.queue.length){const n=ox.firstOK;if(S.oxFirst[room]===undefined||n>S.oxFirst[room])S.oxFirst[room]=n;save();
+  function nextOX(){const b=$('#oxBanner');if(!ox||ox.phase==='end')return;if(!ox.queue.length){ox.phase='end';const n=ox.firstOK;if(S.oxFirst[room]===undefined||n>S.oxFirst[room])S.oxFirst[room]=n;save();
       b.innerHTML=`<div class="ox-meta">O·X 퀴즈 존 완료</div><div class="ox-q">🎉 모든 문제를 맞혔어요! (처음에 맞힌 문제 ${n}/${OX[room].length})</div>`;beep('ok');setTimeout(()=>{b.style.display='none';ox=null;checkStamp(room);updHUD();
         const p=roomProgress(room);if(!S.stamps[room])toast(`남은 전시물 ${p.total-p.seen}개를 더 살펴보면 스탬프를 받아요!`);},2200);return;}
     ox.cur=ox.queue.shift();ox.phase='q';ox.t=S.oxTime;const q=OX[room][ox.cur];const no=OX[room].length-ox.queue.length;
-    b.style.display='block';b.innerHTML=`<div class="ox-meta">O·X 퀴즈 · ${no}번째 (남은 문제 ${ox.queue.length+1})</div><div class="ox-q">${q.q}</div><div class="ox-timer"><div id="oxBar"></div></div><div class="ox-hint">⏱ <span id="oxSec"></span>초 안에 <b style="color:#64b5f6">O 구역</b> 또는 <b style="color:#ef5350">X 구역</b>으로 이동하세요! <button class="hud-btn" id="oxNow" style="margin-left:8px;padding:4px 10px">바로 확인</button></div>`;
-    $('#oxNow').onclick=()=>{ox.t=0;};}
+    b.style.display='block';b.innerHTML=`<div class="ox-meta">O·X 퀴즈 · ${no}번째 (남은 문제 ${ox.queue.length+1})</div><div class="ox-q">${q.q}</div><div class="ox-timer"><div id="oxBar"></div></div><div class="ox-hint">⏱ <span id="oxSec"></span>초 안에 <b style="color:#64b5f6">O 구역</b> 또는 <b style="color:#ef5350">X 구역</b>으로 이동하세요! <button class="hud-btn" id="oxNow" style="margin-left:8px;padding:4px 10px">바로 확인</button> <button class="hud-btn" id="oxIdk" style="padding:4px 10px">🤔 잘 모르겠어요</button></div>`;
+    $('#oxNow').onclick=()=>{ox.t=0;};$('#oxIdk').onclick=()=>idkOX();}
+  function idkOX(){if(!ox||ox.phase!=='q')return;const q=OX[room][ox.cur];ox.first[ox.cur]=1;ox.queue.push(ox.cur);ox.phase='r';ox.t=5;beep('pop');
+    $('#oxBanner').innerHTML=`<div class="ox-meta">🤔 함께 알아봐요</div><div class="ox-q">${q.q}</div><div class="ox-res">정답은 <b style="color:#ffd54f">${q.a}</b>예요.<br>${q.e}<br><span style="color:#aab4e8">괜찮아요! 이 문제는 뒤에서 한 번 더 나와요.</span></div>`;}
   function judgeOX(){const tx=px/T,ty=py/T;const inR=r=>tx>=r[0]&&tx<=r[2]+1&&ty>=r[1]&&ty<=r[3]+1;const ans=inR(map.oRect)?'O':inR(map.xRect)?'X':null;
     const q=OX[room][ox.cur];const ok=ans===q.a;if(ok){if(!ox.first[ox.cur])ox.firstOK++;beep('ok');}else{ox.first[ox.cur]=1;ox.queue.push(ox.cur);beep('no');}
     ox.first[ox.cur]=1;ox.phase='r';ox.t=3.6;
@@ -1070,7 +1081,7 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
     near=null;let bd=T*1.45;map.ents.forEach(e=>{if(e.type==='deco')return;const dd=Math.hypot((e.x+.5)*T-px,(e.y+.5)*T-py);if(dd<bd){bd=dd;near=e;}});
     const pr=$('#w2prompt');if(near&&!ox&&!modalOpen()){pr.style.display='block';pr.innerHTML=`<kbd>Space</kbd>${near.title} ${near.type==='board'?'시작하기':'살펴보기'}`;}else pr.style.display='none';
     if(ox){ox.t-=dt;if(ox.phase==='q'){const bar=$('#oxBar');if(bar)bar.style.width=clamp(ox.t/S.oxTime*100,0,100)+'%';const sc=$('#oxSec');if(sc)sc.textContent=Math.ceil(Math.max(0,ox.t));if(ox.t<=0)judgeOX();}
-      else if(ox.t<=0)nextOX();}}
+      else if(ox.phase==='r'&&ox.t<=0)nextOX();}}
   function draw(t){const Wc=innerWidth,Hc=innerHeight;ctx.fillStyle='#04061a';ctx.fillRect(0,0,Wc,Hc);if(!map)return;const R=ROOMS[room];
     let cx=px-Wc/2,cy=py-Hc/2;const mw=map.w*T,mh=map.h*T;cx=mw<Wc?(mw-Wc)/2:clamp(cx,0,mw-Wc);cy=mh<Hc?(mh-Hc)/2-20:clamp(cy,-60,mh-Hc+40);
     ctx.save();ctx.translate(-Math.round(cx),-Math.round(cy));
@@ -1085,10 +1096,10 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
       const st=d.to==='lobby'?'':status(d.to);
       if(st==='new'||st==='prog'){const pulse=.35+.3*Math.sin(t*4);for(let k=-1;k<=1;k++){const tx=(d.y===0||d.y===map.h-1)?d.x+k:d.x,ty=(d.y===0||d.y===map.h-1)?d.y:d.y+k;ctx.fillStyle=`rgba(255,230,120,${pulse})`;ctx.fillRect(tx*T+3,ty*T+3,T-6,T-6);}
         for(let i=0;i<3;i++){const a=t*2+i*2.1;sparkle(X+Math.cos(a)*T*1.2,Y+Math.sin(a*1.3)*T*.6,4+2*Math.sin(t*6+i));}}
-      if(st==='done'){ctx.fillStyle='rgba(244,143,177,.35)';for(let k=-1;k<=1;k++){const tx=(d.y===0||d.y===map.h-1)?d.x+k:d.x,ty=(d.y===0||d.y===map.h-1)?d.y:d.y+k;ctx.fillRect(tx*T+3,ty*T+3,T-6,T-6);}}
+      if(st==='done'){ctx.fillStyle='rgba(102,187,106,.35)';for(let k=-1;k<=1;k++){const tx=(d.y===0||d.y===map.h-1)?d.x+k:d.x,ty=(d.y===0||d.y===map.h-1)?d.y:d.y+k;ctx.fillRect(tx*T+3,ty*T+3,T-6,T-6);}}
       const p=d.to!=='lobby'?roomProgress(d.to):null;
-      const tag=d.to==='lobby'?'':st==='new'?' ✨NEW':st==='prog'?` (${p.seen}/${p.total})`:' 💖';
-      label(ctx,`${to.icon} ${d.to==='lobby'?'로비로':to.name}${tag}`,lx,ly,st==='done'?'#f8bbd0':st==='new'?'#fff59d':'#ffe082',st==='new'?15:14);});
+      const tag=d.to==='lobby'?'':st==='new'?' ✨NEW':st==='prog'?` (${p.seen}/${p.total})`:' ✅';
+      label(ctx,`${to.icon} ${d.to==='lobby'?'로비로':to.name}${tag}`,lx,ly,st==='done'?'#a5d6a7':st==='new'?'#fff59d':'#ffe082',st==='new'?15:14);});
     map.ents.forEach(e=>{const X=(e.x+.5)*T,Y=(e.y+.5)*T;
       if(e.type==='deco'){ctx.save();ctx.translate(X,Y);const g=ctx.createRadialGradient(0,0,10,0,0,T*1.8);g.addColorStop(0,'rgba(79,195,247,.35)');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,T*1.8,0,7);ctx.fill();
         ctx.strokeStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.ellipse(0,0,T*1.6,T*.7,0,0,7);ctx.stroke();ctx.fillStyle='#ffc107';ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();const a=t*.6;ctx.font='22px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🌍',Math.cos(a)*T*1.6,Math.sin(a)*T*.7);ctx.restore();return;}
@@ -1101,7 +1112,7 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
       if(e.type!=='npc'){if(!done){const bb=Math.abs(Math.sin(t*3.2+e.x))*8;ctx.fillStyle='#ffca28';ctx.beginPath();ctx.arc(X+T*.42,Y-T*.78-bb,11,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
           ctx.fillStyle='#2b1a00';ctx.font='900 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',X+T*.42,Y-T*.78-bb+1);
           for(let i=0;i<2;i++){const a=t*2.4+i*3+e.x;sparkle(X+Math.cos(a)*T*.55,Y-T*.35+Math.sin(a)*T*.4,3+2*Math.sin(t*7+i+e.x));}}
-        else{ctx.font='18px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💖',X+T*.44,Y-T*.78+Math.sin(t*2+e.x)*2);}}});
+        else{const cx2=X+T*.42,cy2=Y-T*.78;ctx.fillStyle='#43a047';ctx.beginPath();ctx.arc(cx2,cy2,11,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx2-5,cy2);ctx.lineTo(cx2-1,cy2+4);ctx.lineTo(cx2+6,cy2-4);ctx.stroke();}}});
     // 길 안내 화살표
     const tg=guide&&!ox?target():null;
     if(tg){const ang=Math.atan2(tg.y-py,tg.x-px),dist=Math.hypot(tg.x-px,tg.y-py);if(dist>T*1.3){const r=T*.95+Math.sin(t*5)*4;ctx.save();ctx.translate(px+Math.cos(ang)*r,py+Math.sin(ang)*r);ctx.rotate(ang);
@@ -1125,20 +1136,20 @@ const W2=(()=>{const T=48;const cv=$('#w2canvas'),ctx=cv.getContext('2d');const 
       txt('로비',W/2,L.y+L.h/2+26,'#8a93c8',18);
       const pos={spr:[L.x+40,L.y-38],sum:[L.x+90,L.y-38],aut:[L.x+140,L.y-38],win:[L.x+190,L.y-38],rot:[L.x-52,L.y+L.h/2],rev:[L.x+L.w+52,L.y+L.h/2],nor:[W/2,L.y+L.h+40]};
       Object.entries(pos).forEach(([r,[x,y]])=>{const st=status(r);const s=st==='new'?1+.12*Math.sin(t*5):1;mc.save();mc.translate(x,y);mc.scale(s,s);
-        mc.fillStyle=st==='done'?'rgba(244,143,177,.35)':st==='new'?'rgba(255,224,130,.3)':'rgba(144,202,249,.25)';mc.strokeStyle=st==='done'?'#f48fb1':st==='new'?'#ffe082':'#90caf9';mc.lineWidth=3;
+        mc.fillStyle=st==='done'?'rgba(102,187,106,.4)':st==='new'?'rgba(255,224,130,.3)':'rgba(144,202,249,.25)';mc.strokeStyle=st==='done'?'#66bb6a':st==='new'?'#ffe082':'#90caf9';mc.lineWidth=3;
         mc.beginPath();mc.arc(0,0,23,0,7);mc.fill();mc.stroke();icon(ROOMS[r].icon,0,0,24);mc.restore();
-        if(st==='done')icon('💖',x+18,y-18,18);else if(st==='new')icon('✨',x+19,y-19,17+3*Math.sin(t*6));else{const p=roomProgress(r);txt(`${p.seen}/${p.total}`,x,y+34,'#cfe3ff',16);}});
+        if(st==='done')icon('✅',x+18,y-18,18);else if(st==='new')icon('✨',x+19,y-19,17+3*Math.sin(t*6));else{const p=roomProgress(r);txt(`${p.seen}/${p.total}`,x,y+34,'#cfe3ff',16);}});
       mc.fillStyle='#ff5252';mc.beginPath();mc.arc(L.x+px/(map.w*T)*L.w,L.y+py/(map.h*T)*L.h,7,0,7);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=2;mc.stroke();}
     else{const R=ROOMS[room];txt(R.icon+' '+R.name,W/2,26,R.color,22);const k=Math.min((W-40)/(map.w*T),(H-80)/(map.h*T));const ox0=(W-map.w*T*k)/2,oy0=56;
       mc.fillStyle='#16204e';mc.fillRect(ox0,oy0,map.w*T*k,map.h*T*k);mc.strokeStyle='#3a4790';mc.strokeRect(ox0,oy0,map.w*T*k,map.h*T*k);
       if(map.oRect){mc.fillStyle='rgba(30,99,200,.45)';mc.fillRect(ox0+map.oRect[0]*T*k,oy0+map.oRect[1]*T*k,8*T*k,5*T*k);mc.fillStyle='rgba(198,40,40,.45)';mc.fillRect(ox0+map.xRect[0]*T*k,oy0+map.xRect[1]*T*k,8*T*k,5*T*k);}
       map.ents.forEach(e=>{const x=ox0+(e.x+.5)*T*k,y=oy0+(e.y+.5)*T*k;const done=e.type==='ex'?S.visited[e.ex.id]:S.oxFirst[room]!==undefined;
-        if(done)icon('💖',x,y,20);else{mc.fillStyle=`rgba(255,213,79,${.6+.4*Math.sin(t*5+e.x)})`;mc.beginPath();mc.arc(x,y,9+2*Math.sin(t*5+e.x),0,7);mc.fill();icon('✨',x+10,y-10,14);}});
+        if(done)icon('✅',x,y,20);else{mc.fillStyle=`rgba(255,213,79,${.6+.4*Math.sin(t*5+e.x)})`;mc.beginPath();mc.arc(x,y,9+2*Math.sin(t*5+e.x),0,7);mc.fill();icon('✨',x+10,y-10,14);}});
       const d=map.doors[0];icon('🚪',ox0+(d.x+.5)*T*k,oy0+(d.y+.3)*T*k,16);
       mc.fillStyle='#ff5252';mc.beginPath();mc.arc(ox0+px*k,oy0+py*k,7,0,7);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=2;mc.stroke();
-      const p=roomProgress(room);txt(`전시물 ${p.seen}/${p.total} · O·X ${p.ox?'💖':'⏳'}`,W/2,H-16,'#dfe4ff',18);}}
+      const p=roomProgress(room);txt(`전시물 ${p.seen}/${p.total} · O·X ${p.ox?'✅':'⏳'}`,W/2,H-16,'#dfe4ff',18);}}
   let last=0;function frame(t){if(!running)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);draw(t/1000);requestAnimationFrame(frame);}
-  return {start(){running=true;resize();if(!map)enter(room);updHUD();last=performance.now();requestAnimationFrame(frame);},stop(){running=false;if(ox){ox=null;$('#oxBanner').style.display='none';}},interact,updHUD};})();
+  return {_tp(x,y){px=x*48;py=y*48;},start(){running=true;resize();if(!map)enter(room);updHUD();last=performance.now();requestAnimationFrame(frame);},stop(){running=false;if(ox){ox=null;$('#oxBanner').style.display='none';}},interact,updHUD};})();
 </script>
 <script>
 "use strict";
@@ -1208,7 +1219,7 @@ function createW3(){
       const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:z.color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.set(5,5,1);gl.position.copy(m.position);scene.add(gl);
       const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.9,36,14,1,true),new THREE.MeshBasicMaterial({color:z.color,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.set(x,18,zz);scene.add(beam);
       const mark=textSprite('!',{size:1.3,w:128,h:128,font:96,color:'#2b1a00',bg:'rgba(255,202,40,.95)'});mark.position.set(x,4.3,zz);scene.add(mark);
-      const heart=textSprite('💖',{size:1.5,w:128,h:128,font:100,bg:null});heart.position.set(x,1.9,zz);heart.visible=false;scene.add(heart);
+      const heart=textSprite('✅',{size:1.5,w:128,h:128,font:100,bg:null});heart.position.set(x,1.9,zz);heart.visible=false;scene.add(heart);
       return {x,z:zz,m,gl,ped,beam,mark,heart,zone:z,qi:k,fly:0};});
     z.ring=ring;ring.material.transparent=true;});
   // 가운데 태양계 모형
@@ -1246,11 +1257,18 @@ function createW3(){
   const joy=makeJoy($('#joy3'));let drag=null;
   R.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};R.domElement.setPointerCapture(e.pointerId);});
   R.domElement.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-    if(skyMode){syaw+=dx*.004;spitch=clamp(spitch+dy*.004,-.1,1.5);}else{yaw-=dx*.006;pitch=clamp(pitch+dy*.005,-.45,1.25);}});
+    if(skyMode){const k=.004*fov/60;syaw+=dx*k;spitch=clamp(spitch+dy*k,-.1,1.5);}else{yaw-=dx*.006;pitch=clamp(pitch+dy*.005,-.45,1.25);}});
   const endDrag=()=>drag=null;R.domElement.addEventListener('pointerup',endDrag);R.domElement.addEventListener('pointercancel',endDrag);
-  R.domElement.addEventListener('wheel',e=>{dist=clamp(dist+e.deltaY*.01,5,26);e.preventDefault();},{passive:false});
+  R.domElement.addEventListener('wheel',e=>{if(skyMode)zoom(e.deltaY<0?1:-1);else dist=clamp(dist+e.deltaY*.01,5,26);e.preventDefault();},{passive:false});
+  let fov=60;function setFov(f){fov=clamp(f,12,75);cam.fov=fov;cam.updateProjectionMatrix();$('#zVal').textContent=(60/fov).toFixed(1)+'배';}
+  function zoom(d){if(!skyMode){toast('🔭 하늘 보기(R)를 켠 뒤에 하늘을 확대할 수 있어요');return;}setFov(fov*(d>0?.8:1.25));}
+  $('#zIn').onclick=()=>zoom(1);$('#zOut').onclick=()=>zoom(-1);
+  // 두 손가락 확대
+  const tp=new Map();let pd=0;R.domElement.addEventListener('pointerdown',e=>{tp.set(e.pointerId,e);if(tp.size===2){const [a,b]=[...tp.values()];pd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}});
+  R.domElement.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,e);if(tp.size===2&&skyMode){const [a,b]=[...tp.values()];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pd>0){setFov(fov*pd/d);}pd=d;}});
+  const tpEnd=e=>{tp.delete(e.pointerId);pd=0;};R.domElement.addEventListener('pointerup',tpEnd);R.domElement.addEventListener('pointercancel',tpEnd);
   function jump(){if(P.position.y<=.01&&!skyMode)vy=7.5;}
-  function toggleSky(){skyMode=!skyMode;P.visible=!skyMode;$('#w3sky').classList.toggle('on',skyMode);if(skyMode){syaw=yaw+Math.PI;spitch=.7;toast('🔭 화면을 끌어서 하늘을 둘러보세요. 동서남북 표시를 참고해요!');}}
+  function toggleSky(){skyMode=!skyMode;P.visible=!skyMode;$('#w3sky').classList.toggle('on',skyMode);$('#zoom3').classList.toggle('on',skyMode);if(!skyMode)setFov(60);if(skyMode){syaw=yaw+Math.PI;spitch=.7;toast('🔭 화면을 끌어서 하늘을 둘러보세요. 휠이나 ＋ 버튼으로 확대할 수 있어요!');}}
   $('#w3sky').onclick=toggleSky;$('#act3sky').onclick=toggleSky;$('#act3jump').onclick=jump;
   $('#w3lines').onclick=()=>{showAll=!showAll;$('#w3lines').classList.toggle('on',showAll);updConsTargets();};
 
@@ -1265,7 +1283,10 @@ function createW3(){
     Q={cr,q,pads,stand:-1,st:0,cool:0};beep('pop');const z=cr.zone;
     $('#q3d').style.display='block';$('#q3d').style.borderColor=z.css;
     $('#q3d').innerHTML=`<div class="qz" style="color:${z.css}">${cr.final?'🌟 마지막 문제':z.icon+' '+z.name+' · 별 조각 '+(cr.qi+1)}</div><div class="qq">${q.q}</div><div class="qopts">${q.o.map((t,i)=>`<div class="qopt" id="qo${i}"><i style="background:${PADC[i]}">${i+1}</i>${t}</div>`).join('')}</div>
-      <div class="qh">👣 정답이라고 생각하는 <b>발판 위에 올라서세요!</b> (멀리 떠나면 문제가 닫혀요)</div><div class="qres" id="qres"></div>`;}
+      <div class="qh">👣 정답이라고 생각하는 <b>발판 위에 올라서세요!</b> (멀리 떠나면 문제가 닫혀요)</div><button class="qidk" id="qIdk">🤔 잘 모르겠어요 (힌트)</button><div class="qres" id="qres"></div>`;
+    $('#qIdk').onclick=()=>{if(!Q)return;const wrong=Q.pads.filter(p=>!p.used&&p.i!==Q.q.a);const room=ROOMS[cr.final?'rev':z.id];const res=$('#qres');
+      if(wrong.length>1){const w=wrong[0];w.used=true;w.m.material.color.set(0x333344);w.m.material.emissive.set(0x000000);w.l.visible=false;$('#qo'+w.i).classList.add('used');}
+      res.className='qres ok';res.style.background='rgba(255,213,79,.15)';res.innerHTML=`💡 <b>힌트</b>: 틀린 답 하나를 지웠어요. 이 내용은 1부 <b>${room.icon} ${room.name}</b>에서 배울 수 있어요.`;$('#qIdk').disabled=true;$('#qIdk').style.opacity=.5;};}
   function clearQ(){if(!Q)return;Q.pads.forEach(p=>{scene.remove(p.m);scene.remove(p.l);});Q=null;$('#q3d').style.display='none';}
   function answer(i){const pd=Q.pads[i],ok=i===Q.q.a;const res=$('#qres');
     if(ok){beep('ok');res.className='qres ok';res.innerHTML='⭕ '+Q.q.e;const cr=Q.cr;
@@ -1279,7 +1300,7 @@ function createW3(){
   const knock=new THREE.Vector3();
 
   function updZoneSigns(){ZONES.forEach(z=>{if(z.prog)scene.remove(z.prog);const n=(S.q3[z.id]||[]).filter(Boolean).length;
-    z.prog=textSprite(n===3?'💖 완료!':`✨ 별 조각 ${n}/3`,{size:1.5,color:n===3?'#f8bbd0':'#fff59d',bg:n===3?'rgba(120,30,70,.8)':'rgba(10,16,50,.8)'});z.prog.position.set(z.x,11,z.z);scene.add(z.prog);});}
+    z.prog=textSprite(n===3?'✅ 완료!':`✨ 별 조각 ${n}/3`,{size:1.5,color:n===3?'#c8e6c9':'#fff59d',bg:n===3?'rgba(27,94,32,.85)':'rgba(10,16,50,.8)'});z.prog.position.set(z.x,11,z.z);scene.add(z.prog);});}
   /* ---- HUD ---- */
   function updQuest(){$('#w3score').textContent=`⭐ ${total()} / 21`;$('#quest3').innerHTML='<b>🗺️ 별 조각 모으기</b>'+ZONES.map(z=>{const n=(S.q3[z.id]||[]).filter(Boolean).length;return `<div class="qrow ${n===3?'done':''}"><span>${z.icon} ${z.name}</span><span>${n===3?'✅':n+'/3'}</span></div>`;}).join('')+
     (S.final?'<div class="qrow done"><span>🌟 마지막 문제</span><span>✅</span></div>':'');
@@ -1295,9 +1316,9 @@ function createW3(){
   function drawMini(){const W=300,c=W/2,k=c/125;mm.clearRect(0,0,W,W);mm.fillStyle='#16351f';mm.beginPath();mm.arc(c,c,118*k,0,7);mm.fill();
     const tt=performance.now()/1000;ZONES.forEach(z=>{const zd=zoneDone(z);mm.fillStyle=z.css+(zd?'ff':'88');mm.beginPath();mm.arc(c+z.x*k,c+z.z*k,15*k,0,7);mm.fill();
       if(!zd){mm.strokeStyle=`rgba(255,240,150,${.5+.5*Math.sin(tt*5)})`;mm.lineWidth=3;mm.stroke();}
-      z.cr.forEach(cr=>{const x=c+cr.x*k,y=c+cr.z*k;if((S.q3[z.id]||[])[cr.qi]){mm.fillStyle='#ff5fa2';mm.font='bold 20px sans-serif';mm.textAlign='center';mm.textBaseline='middle';mm.fillText('♥',x,y);return;}
+      z.cr.forEach(cr=>{const x=c+cr.x*k,y=c+cr.z*k;if((S.q3[z.id]||[])[cr.qi]){mm.fillStyle='#43a047';mm.beginPath();mm.arc(x,y,7,0,7);mm.fill();mm.strokeStyle='#fff';mm.lineWidth=2.5;mm.beginPath();mm.moveTo(x-3.5,y);mm.lineTo(x-1,y+3);mm.lineTo(x+4,y-3);mm.stroke();return;}
         mm.fillStyle=`rgba(255,235,120,${.6+.4*Math.sin(tt*6+cr.x)})`;mm.beginPath();mm.arc(x,y,5+2*Math.sin(tt*6+cr.x),0,7);mm.fill();});
-      mm.font='bold 26px sans-serif';mm.textAlign='center';mm.textBaseline='middle';mm.fillText(zd?'💖':z.icon,c+z.x*k,c+z.z*k);});
+      mm.font='bold 26px sans-serif';mm.textAlign='center';mm.textBaseline='middle';mm.fillText(zd?'✅':z.icon,c+z.x*k,c+z.z*k);});
     mm.fillStyle='#ffc83d';mm.beginPath();mm.arc(c,c,6,0,7);mm.fill();
     const a=skyMode?syaw+Math.PI:yaw;mm.save();mm.translate(c+P.position.x*k,c+P.position.z*k);mm.rotate(-a);mm.fillStyle='#ff5252';mm.beginPath();mm.moveTo(0,-14);mm.lineTo(9,9);mm.lineTo(-9,9);mm.fill();mm.restore();
     mm.fillStyle='#ff8a80';mm.font='bold 24px sans-serif';mm.fillText('N',c,16);}
@@ -1351,9 +1372,9 @@ function createW3(){
    <div class="key">🎯 <b>할 일</b><br>① 섬 둘레 <b>7개 구역</b>(자전의 탑, 공전의 정원, 봄·여름·가을·겨울, 북쪽 하늘 전망대)을 찾아가요.<br>② 구역마다 반짝이는 <b>별 조각 3개</b>에 다가가면 문제가 나와요.<br>③ 정답이라고 생각하는 <b>색깔 발판 위에 올라서면</b> 답이 선택돼요.<br>④ 별 조각 <b>21개</b>를 다 모으면 섬 가운데에서 <b>마지막 문제</b>가 열려요!</div>
    <div class="tip">🎁 <b>보상</b>: 자전의 탑을 통과하면 <b>시간</b>을, 공전의 정원을 통과하면 <b>계절</b>을 바꿀 수 있어요. 계절 구역을 통과하면 그 계절 <b>별자리가 밤하늘에 불을 밝혀요</b>. <b>🔭 하늘 보기</b>로 올려다보세요!</div>
    <p>🗺️ 오른쪽 위 <b>지도</b>에서 빨간 화살표가 나예요. 흰 점이 아직 못 찾은 별 조각이에요.</p>
-   <p>⌨️ <b>WASD/방향키</b> 이동 · <b>Shift</b> 달리기 · <b>Space</b> 점프 · <b>마우스 끌기</b> 시점 · <b>V</b> 하늘 보기<br>📱 태블릿은 왼쪽 아래 조이스틱으로 움직이고 화면을 끌어 시점을 바꿔요.</p>
+   <p>⌨️ <b>WASD/방향키</b> 이동 · <b>Shift</b> 달리기 · <b>Space</b> 점프 · <b>마우스 끌기</b> 시점 · <b>R</b> 하늘 보기 · <b>휠/＋－</b> 하늘 확대<br>📱 태블릿은 왼쪽 아래 조이스틱으로 움직이고 화면을 끌어 시점을 바꿔요.</p>
    <div style="text-align:center;margin-top:10px"><button class="pill gold" onclick="closeModal()">🚀 모험 시작!</button></div>`});}
-  return {start(){running=true;resize();last=performance.now();updQuest();requestAnimationFrame(frame);if(!S.intro3d){S.intro3d=true;save();setTimeout(intro,400);}},intro,stop(){running=false;clearQ();},jump,toggleSky,
+  return {start(){running=true;resize();last=performance.now();updQuest();requestAnimationFrame(frame);if(!S.intro3d){S.intro3d=true;save();setTimeout(intro,400);}},intro,stop(){running=false;clearQ();},jump,toggleSky,zoom,
     setSuit(){torso.material.color.set(SUITS[S.suit||0]);},_dbg:{P,ZONES,startQ,answer,get Q(){return Q;}}};
 }
 </script>
